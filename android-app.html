@@ -1,0 +1,2473 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f6ef" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>简记</title>
+  <style>
+    :root {
+      --bg: #f4f6ef;
+      --surface: #ffffff;
+      --surface-soft: #eef2e9;
+      --ink: #253129;
+      --muted: #7e887e;
+      --line: #e5e9df;
+      --green: #2d5c45;
+      --green-dark: #1f4835;
+      --green-soft: #dfece1;
+      --warm: #a95438;
+      --warm-soft: #f9e9df;
+      --yellow-soft: #f5efdf;
+      --danger: #b04537;
+      --shadow: 0 16px 44px rgba(35, 51, 40, 0.08);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--ink);
+      background: #e8ece4;
+      font-synthesis: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: #e8ece4; }
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 50% -20%, rgba(82, 119, 93, 0.17), transparent 38%),
+        #e8ece4;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(45, 92, 69, 0.22);
+      outline-offset: 2px;
+    }
+
+    .app {
+      position: relative;
+      width: min(100%, 480px);
+      min-height: 100dvh;
+      margin: 0 auto;
+      overflow-x: hidden;
+      background: var(--bg);
+      box-shadow: 0 0 70px rgba(32, 49, 37, 0.13);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 70px;
+      padding: max(14px, env(safe-area-inset-top)) 18px 12px;
+      background: rgba(244, 246, 239, 0.88);
+      border-bottom: 1px solid rgba(229, 233, 223, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      border-radius: 11px;
+      background: var(--green);
+      color: #fff;
+      font: 600 18px/1 Georgia, serif;
+      box-shadow: 0 7px 16px rgba(45, 92, 69, 0.2);
+    }
+    .brand-copy { min-width: 0; }
+    .brand-copy strong {
+      display: block;
+      font-size: 17px;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+    }
+    .brand-copy span {
+      display: block;
+      max-width: 150px;
+      margin-top: 2px;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ledger-switch {
+      max-width: 170px;
+      padding: 8px 0;
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+    }
+    .ledger-switch::after { content: "  ›"; font-size: 16px; font-weight: 400; }
+
+    main { padding: 16px 18px calc(142px + var(--safe-bottom)); }
+    .view { display: none; animation: view-in 240ms ease both; }
+    .view.active { display: block; }
+    @keyframes view-in {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 25px 0 12px;
+    }
+    .section-head h2 { margin: 0; font-size: 19px; letter-spacing: -0.02em; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .quiet-button {
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      padding: 6px 0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 24px 22px 20px;
+      border-radius: 25px;
+      color: #f8fbf5;
+      background:
+        radial-gradient(circle at 88% 4%, rgba(220, 242, 218, 0.22), transparent 30%),
+        linear-gradient(145deg, #315f49 0%, #244b38 58%, #1e3f30 100%);
+      box-shadow: 0 20px 40px rgba(36, 75, 56, 0.22);
+    }
+    .hero::after {
+      position: absolute;
+      right: -42px;
+      bottom: -80px;
+      width: 180px;
+      height: 180px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      content: "";
+    }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .hero-label { color: rgba(245, 250, 244, 0.66); font-size: 12px; }
+    .month-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.07);
+      font-size: 10px;
+    }
+    .month-badge::before {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #a8d3a8;
+      content: "";
+    }
+    .hero-amount {
+      margin: 15px 0 3px;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: clamp(32px, 10vw, 43px);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.055em;
+    }
+    .hero-amount small { margin-right: 6px; font-size: 17px; font-weight: 500; opacity: 0.72; }
+    .hero-caption { color: rgba(245, 250, 244, 0.56); font-size: 11px; }
+    .hero-metrics {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .metric {
+      padding: 12px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.065);
+    }
+    .metric span { display: block; color: rgba(255, 255, 255, 0.55); font-size: 10px; }
+    .metric strong {
+      display: block;
+      margin-top: 5px;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 11px;
+      margin-top: 13px;
+    }
+    .quick-card {
+      min-height: 86px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      text-align: left;
+    }
+    .quick-card span { color: var(--muted); font-size: 11px; }
+    .quick-card strong { display: block; margin-top: 8px; font-size: 17px; }
+    .quick-card.income { background: var(--green-soft); border-color: transparent; }
+    .quick-card.income strong { color: var(--green); }
+    .quick-card.today { background: var(--warm-soft); border-color: transparent; }
+    .quick-card.today strong { color: var(--warm); }
+
+    .entry-list { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+    .entry-row {
+      display: flex;
+      width: 100%;
+      align-items: stretch;
+      border-top: 1px solid #f0f2ec;
+      background: transparent;
+      color: inherit;
+    }
+    .entry-row:first-child { border-top: 0; }
+    .entry-main {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 6px 14px 15px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+    }
+    .entry-main:active { background: #f8faf6; }
+    .entry-delete {
+      display: grid;
+      place-items: center;
+      width: 50px;
+      flex: 0 0 50px;
+      border: 0;
+      border-left: 1px solid #f0f2ec;
+      background: transparent;
+      color: #ad6a5c;
+    }
+    .entry-delete svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+    .entry-delete:active { background: var(--warm-soft); color: var(--danger); }
+    .entry-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      font-size: 19px;
+    }
+    .entry-copy { min-width: 0; flex: 1; }
+    .entry-copy strong { display: block; font-size: 14px; }
+    .entry-copy span {
+      display: block;
+      margin-top: 4px;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .entry-money {
+      flex: 0 0 auto;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .entry-money.expense { color: var(--warm); }
+    .entry-money.income { color: var(--green); }
+
+    .empty {
+      padding: 34px 20px;
+      border: 1px dashed #dfe5d9;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.52);
+      color: var(--muted);
+      text-align: center;
+    }
+    .empty strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 15px; }
+    .empty span { font-size: 12px; }
+    .empty button {
+      margin-top: 15px;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 15px;
+      background: var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 0 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+    }
+    .month-bar strong { font-size: 15px; }
+    .month-arrow {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--green);
+      font-size: 21px;
+      line-height: 1;
+    }
+    .month-arrow:active { transform: scale(0.96); }
+    .day-group { margin-bottom: 15px; }
+    .day-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3px 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .day-title strong { color: var(--ink); font-size: 12px; font-weight: 600; }
+
+    .stats-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+    .stats-box {
+      padding: 18px 16px;
+      border-radius: 19px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .stats-box span { color: var(--muted); font-size: 11px; }
+    .stats-box strong {
+      display: block;
+      margin-top: 8px;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 20px;
+      letter-spacing: -0.04em;
+    }
+    .stats-box.expense strong { color: var(--warm); }
+    .stats-box.income strong { color: var(--green); }
+    .balance-card {
+      margin-bottom: 14px;
+      padding: 18px;
+      border-radius: 19px;
+      background: var(--yellow-soft);
+    }
+    .balance-card span { color: #817b6c; font-size: 11px; }
+    .balance-card strong {
+      display: block;
+      margin-top: 7px;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 26px;
+      letter-spacing: -0.045em;
+    }
+    .category-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+    }
+    .daily-chart-card {
+      margin-bottom: 14px;
+      padding: 16px 14px 12px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+    }
+    .daily-chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .daily-chart-head h3 { margin: 0; font-size: 14px; }
+    .daily-chart-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .daily-chart-total { color: var(--warm); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .daily-chart-wrap { margin: 10px -3px 0; }
+    .daily-chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .daily-chart-grid { stroke: #e9eee7; stroke-width: 1; }
+    .daily-chart-axis { fill: #8a958a; font: 9px system-ui, sans-serif; }
+    .daily-chart-line { fill: none; stroke: #4f8063; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .daily-chart-area { fill: url(#dailyExpenseFill); }
+    .daily-chart-point { fill: #fff; stroke: #4f8063; stroke-width: 1.8; }
+    .daily-chart-foot { margin: 0 2px; color: #929a92; font-size: 10px; text-align: right; }
+    .category-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .category-card h3 { margin: 0; font-size: 14px; }
+    .category-card-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .chart-total {
+      flex: 0 0 auto;
+      color: var(--warm);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pie-wrap {
+      display: grid;
+      place-items: center;
+      padding: 5px 0 16px;
+    }
+    .pie-figure {
+      width: min(240px, 68vw);
+      aspect-ratio: 1;
+      margin: 0;
+      filter: drop-shadow(0 12px 18px rgba(46, 66, 51, 0.08));
+    }
+    .pie-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .pie-slice { stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; }
+    .pie-label {
+      fill: #fff;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: rgba(37, 49, 41, 0.2);
+      stroke-width: 2px;
+      stroke-linejoin: round;
+    }
+    .pie-legend { display: grid; gap: 1px; }
+    .legend-row {
+      display: grid;
+      grid-template-columns: 10px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 9px;
+      min-height: 35px;
+      padding: 6px 0;
+      border-top: 1px solid #f0f2ec;
+      font-size: 11px;
+    }
+    .legend-row:first-child { border-top: 0; }
+    .legend-swatch { width: 9px; height: 9px; border-radius: 3px; }
+    .legend-name {
+      overflow: hidden;
+      color: #4e5b51;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .legend-amount {
+      color: var(--muted);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 9px;
+    }
+    .legend-percent {
+      min-width: 43px;
+      color: var(--ink);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 11px;
+      text-align: right;
+    }
+
+    .ledger-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+    }
+    .ledger-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 13px 0;
+      border-top: 1px solid #eef1ea;
+    }
+    .ledger-row:first-child { border-top: 0; }
+    .ledger-pick {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      align-items: center;
+      gap: 11px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+    }
+    .ledger-orb {
+      display: grid;
+      place-items: center;
+      width: 39px;
+      height: 39px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--green);
+      font-weight: 700;
+    }
+    .ledger-row.current .ledger-orb { background: var(--green); color: #fff; }
+    .ledger-name { min-width: 0; }
+    .ledger-name strong { display: block; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+    .ledger-name span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .icon-button:active { background: var(--surface-soft); }
+    .new-ledger {
+      display: flex;
+      gap: 9px;
+      margin-top: 12px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--surface);
+    }
+    .new-ledger input {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      background: transparent;
+      padding: 7px;
+      color: var(--ink);
+      outline: none;
+    }
+    .new-ledger button {
+      border: 0;
+      border-radius: 11px;
+      padding: 8px 13px;
+      background: var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .category-manager {
+      margin-top: 13px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+    }
+    .category-manager-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .category-manager-head strong { display: block; font-size: 14px; }
+    .category-manager-head span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .category-type-switch {
+      display: flex;
+      gap: 4px;
+      margin-top: 13px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #eef1eb;
+    }
+    .category-type-switch button {
+      flex: 1;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px;
+      background: transparent;
+      color: #838c83;
+      font-size: 11px;
+    }
+    .category-type-switch button.active { background: #fff; box-shadow: 0 2px 7px rgba(34, 48, 38, 0.07); color: var(--green); font-weight: 600; }
+    .category-manage-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .manage-category-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 9px;
+      border: 1px solid #e3e8df;
+      border-radius: 999px;
+      background: #f8faf6;
+      color: #5c695e;
+      font-size: 11px;
+    }
+    .manage-category-chip.custom { border-color: #c9dccb; background: var(--green-soft); color: var(--green-dark); }
+    .manage-category-chip small { color: #949f95; font-size: 8px; }
+    .export-card {
+      margin-top: 13px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+    }
+    .export-head { display: flex; align-items: center; gap: 11px; }
+    .export-icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      border-radius: 13px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .export-copy { min-width: 0; flex: 1; }
+    .export-copy strong { display: block; font-size: 14px; }
+    .export-copy span {
+      display: block;
+      margin-top: 4px;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.45;
+      text-overflow: ellipsis;
+    }
+    .export-actions {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 8px;
+      margin-top: 13px;
+    }
+    .export-button {
+      border: 1px solid #dce4d9;
+      border-radius: 12px;
+      padding: 10px 8px;
+      background: #f7f9f4;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .export-button.primary { border-color: var(--green); background: var(--green); color: #fff; }
+    .export-button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .export-hint { margin: 10px 1px 0; color: #929a92; font-size: 9px; line-height: 1.55; }
+    .import-actions { margin-top: 13px; }
+    .import-file-button { width: 100%; border-color: var(--green); background: var(--green); color: #fff; }
+    .setting-note {
+      margin-top: 17px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #eef2e9;
+      color: #6f796f;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+    .setting-note strong { color: #405046; }
+
+    .action-dock {
+      position: fixed;
+      z-index: 25;
+      bottom: calc(77px + var(--safe-bottom));
+      left: 50%;
+      display: flex;
+      width: min(100%, 480px);
+      justify-content: flex-end;
+      padding: 0 18px;
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+    .fab {
+      display: inline-flex;
+      height: 54px;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 18px;
+      padding: 0 18px;
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 15px 30px rgba(37, 81, 61, 0.28);
+      font-size: 14px;
+      font-weight: 600;
+      pointer-events: auto;
+    }
+    .fab span { font-size: 23px; font-weight: 300; line-height: 1; }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 30;
+      bottom: 0;
+      left: 50%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      width: min(100%, 480px);
+      padding: 7px 10px calc(7px + var(--safe-bottom));
+      border-top: 1px solid rgba(220, 226, 216, 0.86);
+      background: rgba(251, 252, 248, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transform: translateX(-50%);
+    }
+    .nav-item {
+      display: grid;
+      place-items: center;
+      gap: 3px;
+      border: 0;
+      border-radius: 14px;
+      padding: 6px 3px;
+      background: transparent;
+      color: #9aa199;
+      font-size: 10px;
+    }
+    .nav-item svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-item.active { color: var(--green); font-weight: 600; }
+    .nav-item.active svg { stroke-width: 2.1; }
+
+    .overlay {
+      position: fixed;
+      z-index: 80;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(25, 37, 29, 0.38);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+    .sheet {
+      width: min(100%, 480px);
+      max-height: min(90dvh, 760px);
+      overflow: auto;
+      padding: 10px 19px calc(20px + var(--safe-bottom));
+      border-radius: 26px 26px 0 0;
+      background: #fbfcf8;
+      box-shadow: 0 -24px 70px rgba(22, 34, 25, 0.16);
+      transform: translateY(22px);
+      transition: transform 180ms ease;
+    }
+    .overlay.open .sheet { transform: translateY(0); }
+    .sheet-grip {
+      width: 38px;
+      height: 4px;
+      margin: 0 auto 16px;
+      border-radius: 999px;
+      background: #dce1d9;
+    }
+    .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .sheet-head h2 { margin: 0; font-size: 21px; letter-spacing: -0.03em; }
+    .sheet-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .close-button {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 12px;
+      background: #eef1eb;
+      color: #778178;
+      font-size: 23px;
+      line-height: 1;
+    }
+    .type-switch {
+      display: flex;
+      gap: 5px;
+      margin: 21px 0 18px;
+      padding: 4px;
+      border-radius: 14px;
+      background: #eef1eb;
+    }
+    .type-switch button {
+      flex: 1;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px;
+      background: transparent;
+      color: #838c83;
+      font-size: 13px;
+    }
+    .type-switch button.active { background: #fff; box-shadow: 0 2px 8px rgba(34, 48, 38, 0.08); font-weight: 600; }
+    .type-switch button.active.expense { color: var(--warm); }
+    .type-switch button.active.income { color: var(--green); }
+    .amount-field {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 8px 3px 15px;
+      border-bottom: 1px solid #dfe5dc;
+      color: var(--green);
+      font: 26px ui-monospace, "SFMono-Regular", Menlo, monospace;
+    }
+    .amount-field input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      outline: none;
+      font: inherit;
+    }
+    .amount-field input::placeholder { color: #c3cbc1; }
+    .field-label { display: block; margin: 17px 0 8px; color: var(--muted); font-size: 11px; }
+    .category-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .category-chip {
+      border: 1px solid #e3e8df;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: #fff;
+      color: #657066;
+      font-size: 12px;
+    }
+    .category-chip.active { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); font-weight: 600; }
+    .inline-category-add,
+    .category-manage-add {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 7px;
+      border: 1px solid #dfe5dc;
+      border-radius: 13px;
+      background: #fff;
+    }
+    .inline-category-add input,
+    .category-manage-add input {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      background: transparent;
+      padding: 5px 6px;
+      color: var(--ink);
+      outline: none;
+      font-size: 12px;
+    }
+    .inline-category-add button,
+    .category-manage-add button {
+      border: 0;
+      border-radius: 9px;
+      padding: 7px 10px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field-box {
+      width: 100%;
+      border: 1px solid #dfe5dc;
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      font-size: 13px;
+    }
+    .note-field { width: 100%; margin-top: 10px; }
+    .save-entry {
+      width: 100%;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--green);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 9px 20px rgba(45, 92, 69, 0.17);
+    }
+    .delete-entry {
+      width: 100%;
+      margin-top: 9px;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px;
+      background: transparent;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .dialog-overlay {
+      align-items: center;
+      padding: 20px;
+    }
+    .dialog {
+      width: min(100%, 360px);
+      padding: 23px;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      transform: scale(0.97);
+      transition: transform 180ms ease;
+    }
+    .dialog-overlay.open .dialog { transform: scale(1); }
+    .dialog-symbol {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--warm-soft);
+      color: var(--warm);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .dialog h2 { margin: 15px 0 7px; font-size: 19px; }
+    .dialog p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; white-space: pre-line; }
+    .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 20px; }
+    .dialog-actions button { border: 0; border-radius: 12px; padding: 11px; font-size: 13px; }
+    .dialog-actions .cancel { background: #eef1eb; color: #566257; }
+    .dialog-actions .danger { background: var(--danger); color: #fff; font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      z-index: 120;
+      bottom: calc(144px + var(--safe-bottom));
+      left: 50%;
+      max-width: calc(100% - 40px);
+      padding: 10px 15px;
+      border-radius: 999px;
+      background: rgba(31, 48, 36, 0.94);
+      color: #fff;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (min-width: 700px) {
+      body { padding: 24px 0; }
+      .app { min-height: calc(100dvh - 48px); border-radius: 30px; }
+      .bottom-nav { bottom: 24px; border-radius: 0 0 30px 30px; }
+      .action-dock { bottom: calc(101px + var(--safe-bottom)); }
+      .topbar { border-radius: 30px 30px 0 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">简</div>
+        <div class="brand-copy">
+          <strong>简记</strong>
+          <span id="topLedgerName">日常生活</span>
+        </div>
+      </div>
+      <button class="ledger-switch" id="topLedgerButton" type="button">切换账本</button>
+    </header>
+
+    <main>
+      <section class="view active" id="view-home" aria-labelledby="homeTitle">
+        <p class="eyebrow" id="homeDate"></p>
+        <div class="hero">
+          <div class="hero-top">
+            <span class="hero-label">本月支出</span>
+            <span class="month-badge">本机保存</span>
+          </div>
+          <div class="hero-amount"><small>¥</small><span id="homeExpense">0.00</span></div>
+          <div class="hero-caption" id="homeMonthCaption">本月收支概览</div>
+          <div class="hero-metrics">
+            <div class="metric"><span>本月收入</span><strong id="homeIncome">¥ 0.00</strong></div>
+            <div class="metric"><span>本月结余</span><strong id="homeBalance">¥ 0.00</strong></div>
+          </div>
+        </div>
+
+        <div class="quick-row">
+          <button class="quick-card today" id="todayCard" type="button">
+            <span>今日支出</span>
+            <strong id="homeTodayExpense">¥ 0.00</strong>
+          </button>
+          <button class="quick-card income" id="statsShortcut" type="button">
+            <span>本月账单</span>
+            <strong id="homeEntryCount">0 笔</strong>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <h2 id="homeTitle">最近账单</h2>
+            <p>点击记录编辑，右侧按钮删除</p>
+          </div>
+          <button class="quiet-button" id="viewAllEntries" type="button">查看全部</button>
+        </div>
+        <div id="homeEntries"></div>
+      </section>
+
+      <section class="view" id="view-entries" aria-labelledby="entriesTitle">
+        <div class="section-head" style="margin-top: 5px;">
+          <div>
+            <p class="eyebrow">按月查看</p>
+            <h2 id="entriesTitle">账单明细</h2>
+          </div>
+          <span class="eyebrow" id="entriesCount">0 笔</span>
+        </div>
+        <div class="month-bar">
+          <button class="month-arrow" id="entriesPrevMonth" type="button" aria-label="上个月">‹</button>
+          <strong id="entriesMonthLabel">本月</strong>
+          <button class="month-arrow" id="entriesNextMonth" type="button" aria-label="下个月">›</button>
+        </div>
+        <div id="entriesList"></div>
+      </section>
+
+      <section class="view" id="view-stats" aria-labelledby="statsTitle">
+        <div class="section-head" style="margin-top: 5px;">
+          <div>
+            <p class="eyebrow">收支分析</p>
+            <h2 id="statsTitle">月度统计</h2>
+          </div>
+        </div>
+        <div class="month-bar">
+          <button class="month-arrow" id="statsPrevMonth" type="button" aria-label="上个月">‹</button>
+          <strong id="statsMonthLabel">本月</strong>
+          <button class="month-arrow" id="statsNextMonth" type="button" aria-label="下个月">›</button>
+        </div>
+        <div class="stats-summary">
+          <div class="stats-box expense"><span>本月支出</span><strong id="statsExpense">¥ 0.00</strong></div>
+          <div class="stats-box income"><span>本月收入</span><strong id="statsIncome">¥ 0.00</strong></div>
+        </div>
+        <div class="balance-card">
+          <span>本月结余</span>
+          <strong id="statsBalance">¥ 0.00</strong>
+        </div>
+        <div class="daily-chart-card">
+          <div class="daily-chart-head">
+            <div>
+              <h3>每日支出趋势</h3>
+              <p id="dailyChartCaption">按天汇总当月支出</p>
+            </div>
+            <span class="daily-chart-total" id="dailyChartTotal">¥ 0.00</span>
+          </div>
+          <div class="daily-chart-wrap" id="dailyExpenseChart"></div>
+          <p class="daily-chart-foot" id="dailyChartFoot"></p>
+        </div>
+        <div class="category-card">
+          <div class="category-card-head">
+            <div>
+              <h3>当月支出分类</h3>
+              <p id="statsLedgerLabel">日常生活</p>
+            </div>
+            <span class="chart-total" id="statsChartTotal">¥ 0.00</span>
+          </div>
+          <div id="statsCategories"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-ledgers" aria-labelledby="ledgersTitle">
+        <div class="section-head" style="margin-top: 5px;">
+          <div>
+            <p class="eyebrow">独立记账空间</p>
+            <h2 id="ledgersTitle">账本管理</h2>
+          </div>
+        </div>
+        <div class="ledger-card" id="ledgerList"></div>
+        <div class="new-ledger">
+          <input id="newLedgerInput" type="text" maxlength="18" placeholder="输入新账本名称" autocomplete="off" />
+          <button id="saveLedgerButton" type="button">新建</button>
+        </div>
+        <div class="category-manager">
+          <div class="category-manager-head">
+            <div>
+              <strong>分类管理</strong>
+              <span>手动添加后立即用于记账和统计</span>
+            </div>
+          </div>
+          <div class="category-type-switch">
+            <button class="active" type="button" data-manage-category-type="expense">支出分类</button>
+            <button type="button" data-manage-category-type="income">收入分类</button>
+          </div>
+          <div class="category-manage-list" id="categoryManageList"></div>
+          <div class="category-manage-add">
+            <input id="manageCategoryInput" type="text" maxlength="12" placeholder="输入新的支出分类" autocomplete="off" aria-label="新增分类名称" />
+            <button id="manageCategoryButton" type="button">＋ 添加</button>
+          </div>
+        </div>
+        <div class="export-card">
+          <div class="export-head">
+            <span class="export-icon">⇧</span>
+            <div class="export-copy">
+              <strong>账单导入</strong>
+              <span>从 Excel 导入到当前账本，支持简记/iCost 模板</span>
+            </div>
+          </div>
+          <div class="import-actions">
+            <button class="export-button import-file-button" id="importFileButton" type="button">选择 Excel 文件</button>
+          </div>
+          <p class="export-hint">导入前会显示有效和跳过数量供确认；日期、类型、金额、分类、备注会写入当前账本。仅支持人民币账单。</p>
+        </div>
+        <div class="export-card">
+          <div class="export-head">
+            <span class="export-icon">⇩</span>
+            <div class="export-copy">
+              <strong>账单导出</strong>
+              <span id="exportSummary">导出当前账本的 iCost Excel 账单</span>
+            </div>
+          </div>
+          <div class="export-actions">
+            <button class="export-button" id="exportCurrentMonthButton" type="button">仅导出本月</button>
+            <button class="export-button primary" id="exportAllButton" type="button">导出全部账单</button>
+          </div>
+          <p class="export-hint">格式与 icost_template.xlsx 一致：日期、类型、金额、一级分类、二级分类、账户1、账户2、备注、货币、标签。</p>
+        </div>
+        <div class="setting-note">
+          <strong>当前版本在设备本地保存账本和账单。</strong><br />
+          Android 版会把导出的 Excel 账单保存到“下载/简记”目录。后续版本将迁移到 SQLite，并通过 Windows 私有服务器同步。
+        </div>
+      </section>
+    </main>
+
+    <div class="action-dock">
+      <button class="fab" id="addEntryButton" type="button"><span>＋</span>记一笔</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" data-tab="home" type="button">
+        <svg viewBox="0 0 24 24"><path d="M3 10.7 12 3l9 7.7V21h-6v-6H9v6H3z"/></svg>
+        <span>首页</span>
+      </button>
+      <button class="nav-item" data-tab="entries" type="button">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2.5-1.6L13 21l-2.5-1.6L8 21l-2-1.4zM9 8h6M9 12h6M9 16h3"/></svg>
+        <span>明细</span>
+      </button>
+      <button class="nav-item" data-tab="stats" type="button">
+        <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+        <span>统计</span>
+      </button>
+      <button class="nav-item" data-tab="ledgers" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 5.5v16M8 7h8M8 11h5"/></svg>
+        <span>账本</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="overlay" id="entryOverlay" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="entrySheetTitle">
+      <div class="sheet-grip"></div>
+      <div class="sheet-head">
+        <div>
+          <h2 id="entrySheetTitle">记一笔</h2>
+          <p id="entrySheetSubtitle">记录到当前账本</p>
+        </div>
+        <button class="close-button" id="closeEntrySheet" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div class="type-switch">
+        <button id="expenseTypeButton" class="active expense" type="button">支出</button>
+        <button id="incomeTypeButton" type="button">收入</button>
+      </div>
+
+      <label class="amount-field">
+        <span>¥</span>
+        <input id="entryAmount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-label="金额" />
+      </label>
+
+      <span class="field-label">分类</span>
+      <div class="category-grid" id="categoryGrid"></div>
+      <div class="inline-category-add">
+        <input id="inlineCategoryInput" type="text" maxlength="12" placeholder="添加新的支出分类" autocomplete="off" aria-label="新分类名称" />
+        <button id="inlineCategoryButton" type="button">＋ 添加</button>
+      </div>
+
+      <span class="field-label">日期与备注</span>
+      <div class="form-grid">
+        <input class="field-box" id="entryDate" type="date" aria-label="日期" />
+        <input class="field-box note-field" id="entryNote" type="text" maxlength="40" placeholder="备注（可选）" autocomplete="off" />
+      </div>
+
+      <button class="save-entry" id="saveEntryButton" type="button">保存这笔记录</button>
+      <button class="delete-entry" id="deleteEntryButton" type="button">删除这笔记录</button>
+    </div>
+  </div>
+
+  <div class="overlay dialog-overlay" id="confirmOverlay" aria-hidden="true">
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="dialog-symbol">!</div>
+      <h2 id="confirmTitle">确认删除？</h2>
+      <p id="confirmMessage">删除后无法恢复。</p>
+      <div class="dialog-actions">
+        <button class="cancel" id="confirmCancel" type="button">取消</button>
+        <button class="danger" id="confirmOk" type="button">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "jianji-android-preview-v1";
+      const DEFAULT_EXPENSE_CATEGORIES = [
+        { name: "餐饮", icon: "🍜" },
+        { name: "交通", icon: "🚇" },
+        { name: "购物", icon: "🛒" },
+        { name: "居住", icon: "🏠" },
+        { name: "娱乐", icon: "🎬" },
+        { name: "医疗", icon: "💊" },
+        { name: "其他", icon: "•" }
+      ];
+      const DEFAULT_INCOME_CATEGORIES = [
+        { name: "工资", icon: "💼" },
+        { name: "兼职", icon: "✨" },
+        { name: "其他", icon: "•" }
+      ];
+      const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      const moneyFormatter = new Intl.NumberFormat("zh-CN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+      const makeId = () => {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+        return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      };
+      const defaultCategories = () => [
+        ...DEFAULT_EXPENSE_CATEGORIES.map((category, index) => ({
+          id: `default-expense-${index + 1}`,
+          type: "expense",
+          name: category.name,
+          icon: category.icon,
+          system: true
+        })),
+        ...DEFAULT_INCOME_CATEGORIES.map((category, index) => ({
+          id: `default-income-${index + 1}`,
+          type: "income",
+          name: category.name,
+          icon: category.icon,
+          system: true
+        }))
+      ];
+      const pad = (value) => String(value).padStart(2, "0");
+      const localDateString = (date = new Date()) =>
+        `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+      const currentMonth = () => localDateString().slice(0, 7);
+      const addDays = (dateString, days) => {
+        const date = new Date(dateString + "T12:00:00");
+        date.setDate(date.getDate() + days);
+        return localDateString(date);
+      };
+      const shiftMonth = (monthString, offset) => {
+        const [year, month] = monthString.split("-").map(Number);
+        const date = new Date(year, month - 1 + offset, 1, 12);
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+      };
+      const formatMoney = (minor) => moneyFormatter.format(minor / 100);
+      const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+      const categoryList = (type) => {
+        const categories = store && Array.isArray(store.categories) ? store.categories : [];
+        return categories.filter((item) => item.type === type);
+      };
+      const categoryIcon = (type, category) =>
+        (categoryList(type).find((item) => item.name === category) || { icon: "•" }).icon;
+      const formatMonth = (monthString) => {
+        const [year, month] = monthString.split("-");
+        return `${year} 年 ${Number(month)} 月`;
+      };
+      const formatDay = (dateString) => {
+        const today = localDateString();
+        if (dateString === today) return "今天";
+        if (dateString === addDays(today, -1)) return "昨天";
+        const date = new Date(dateString + "T12:00:00");
+        return `${date.getMonth() + 1} 月 ${date.getDate()} 日`;
+      };
+      const formatEntryMeta = (entry) => {
+        const parts = [];
+        if (entry.note) parts.push(entry.note);
+        parts.push(formatDay(entry.occurredAt));
+        return parts.join(" · ");
+      };
+
+      const ICOST_HEADERS = ["日期", "类型", "金额", "一级分类", "二级分类", "账户1", "账户2", "备注", "货币", "标签"];
+      const ICOST_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+      const escapeXml = (value) => String(value ?? "")
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+
+      const formatIcostDate = (entry) => {
+        let time = "12:00:00";
+        if (entry.createdAt) {
+          const created = new Date(entry.createdAt);
+          if (!Number.isNaN(created.getTime())) {
+            time = `${pad(created.getHours())}:${pad(created.getMinutes())}:${pad(created.getSeconds())}`;
+          }
+        }
+        const parts = String(entry.occurredAt || "").split("-");
+        if (parts.length === 3) {
+          return `${parts[0]}年${parts[1].padStart(2, "0")}月${parts[2].padStart(2, "0")}日 ${time}`;
+        }
+        return `${entry.occurredAt || ""} ${time}`.trim();
+      };
+
+      const CRC32_TABLE = (() => {
+        const table = new Uint32Array(256);
+        for (let index = 0; index < 256; index += 1) {
+          let value = index;
+          for (let bit = 0; bit < 8; bit += 1) {
+            value = (value & 1) ? (0xEDB88320 ^ (value >>> 1)) : (value >>> 1);
+          }
+          table[index] = value >>> 0;
+        }
+        return table;
+      })();
+
+      const crc32 = (bytes) => {
+        let crc = 0xFFFFFFFF;
+        for (let index = 0; index < bytes.length; index += 1) {
+          crc = CRC32_TABLE[(crc ^ bytes[index]) & 0xFF] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      };
+
+      const zipStore = (files) => {
+        const encoder = new TextEncoder();
+        const now = new Date();
+        const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | (Math.floor(now.getSeconds() / 2) & 0x1F);
+        const dosDate = (((now.getFullYear() - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+        const entries = files.map((file) => {
+          const nameBytes = encoder.encode(file.name);
+          const data = encoder.encode(file.content);
+          return { nameBytes, data, crc: crc32(data) };
+        });
+        const localSize = entries.reduce((sum, entry) => sum + 30 + entry.nameBytes.length + entry.data.length, 0);
+        const centralSize = entries.reduce((sum, entry) => sum + 46 + entry.nameBytes.length, 0);
+        const output = new Uint8Array(localSize + centralSize + 22);
+        const view = new DataView(output.buffer);
+        let offset = 0;
+        const writeUint16 = (value) => { view.setUint16(offset, value, true); offset += 2; };
+        const writeUint32 = (value) => { view.setUint32(offset, value >>> 0, true); offset += 4; };
+        const writeBytes = (bytes) => { output.set(bytes, offset); offset += bytes.length; };
+
+        entries.forEach((entry) => {
+          entry.localOffset = offset;
+          writeUint32(0x04034B50);
+          writeUint16(20);
+          writeUint16(0);
+          writeUint16(0);
+          writeUint16(dosTime);
+          writeUint16(dosDate);
+          writeUint32(entry.crc);
+          writeUint32(entry.data.length);
+          writeUint32(entry.data.length);
+          writeUint16(entry.nameBytes.length);
+          writeUint16(0);
+          writeBytes(entry.nameBytes);
+          writeBytes(entry.data);
+        });
+
+        const centralOffset = offset;
+        entries.forEach((entry) => {
+          writeUint32(0x02014B50);
+          writeUint16(20);
+          writeUint16(20);
+          writeUint16(0);
+          writeUint16(0);
+          writeUint16(dosTime);
+          writeUint16(dosDate);
+          writeUint32(entry.crc);
+          writeUint32(entry.data.length);
+          writeUint32(entry.data.length);
+          writeUint16(entry.nameBytes.length);
+          writeUint16(0);
+          writeUint16(0);
+          writeUint16(0);
+          writeUint16(0);
+          writeUint32(0);
+          writeUint32(entry.localOffset);
+          writeBytes(entry.nameBytes);
+        });
+
+        const centralDirectorySize = offset - centralOffset;
+        writeUint32(0x06054B50);
+        writeUint16(0);
+        writeUint16(0);
+        writeUint16(entries.length);
+        writeUint16(entries.length);
+        writeUint32(centralDirectorySize);
+        writeUint32(centralOffset);
+        writeUint16(0);
+        return output.buffer.slice(0, offset);
+      };
+
+      const buildIcostSheetXml = (entries) => {
+        const rows = [
+          ICOST_HEADERS,
+          ...entries.map((entry) => [
+            formatIcostDate(entry),
+            entry.type === "income" ? "收入" : "支出",
+            (entry.amountMinor / 100).toFixed(2),
+            entry.category || "",
+            "",
+            "现金",
+            "",
+            entry.note || "",
+            "CNY",
+            ""
+          ])
+        ];
+
+        const rowXml = rows.map((values, rowIndex) => {
+          const rowNumber = rowIndex + 1;
+          const cells = values.map((value, columnIndex) => {
+            if (value === "" || value == null) return "";
+            const reference = String.fromCharCode(65 + columnIndex) + rowNumber;
+            if (columnIndex === 2 && rowIndex > 0) {
+              return `<c r="${reference}"><v>${escapeXml(value)}</v></c>`;
+            }
+            const style = rowIndex === 0 ? ' s="1"' : "";
+            return `<c r="${reference}" t="inlineStr"${style}><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
+          }).join("");
+          return `<row r="${rowNumber}">${cells}</row>`;
+        }).join("");
+
+        return `${XML_DECLARATION}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:J${rows.length}"/><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="2" width="9" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="15" customWidth="1"/><col min="5" max="5" width="15" customWidth="1"/><col min="6" max="6" width="12" customWidth="1"/><col min="7" max="7" width="12" customWidth="1"/><col min="8" max="8" width="28" customWidth="1"/><col min="9" max="9" width="9" customWidth="1"/><col min="10" max="10" width="18" customWidth="1"/></cols><sheetData>${rowXml}</sheetData></worksheet>`;
+      };
+
+      const buildIcostXlsx = (entries) => {
+        const contentTypes = `${XML_DECLARATION}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+        const rootRels = `${XML_DECLARATION}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+        const workbook = `${XML_DECLARATION}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="icost_template" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+        const workbookRels = `${XML_DECLARATION}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+        const styles = `${XML_DECLARATION}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+        const files = [
+          { name: "[Content_Types].xml", content: contentTypes },
+          { name: "_rels/.rels", content: rootRels },
+          { name: "xl/workbook.xml", content: workbook },
+          { name: "xl/_rels/workbook.xml.rels", content: workbookRels },
+          { name: "xl/styles.xml", content: styles },
+          { name: "xl/worksheets/sheet1.xml", content: buildIcostSheetXml(entries) }
+        ];
+        return new Blob([zipStore(files)], { type: ICOST_MIME });
+      };
+
+      const downloadBlob = (blob, filename) => {
+        const bridge = window.AndroidApp;
+        if (bridge && typeof bridge.saveFile === "function") {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = String(reader.result || "");
+            const commaIndex = result.indexOf(",");
+            const base64 = commaIndex >= 0 ? result.slice(commaIndex + 1) : "";
+            if (!base64) {
+              showToast("导出失败，无法读取账单文件");
+              return;
+            }
+            try {
+              bridge.saveFile(filename, blob.type || ICOST_MIME, base64);
+            } catch (error) {
+              showToast("导出失败，请重试");
+            }
+          };
+          reader.onerror = () => showToast("导出失败，请重试");
+          reader.readAsDataURL(blob);
+          return true;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        return false;
+      };
+
+      const safeFileName = (value) => String(value || "账本").replace(/[\\/:*?"<>|]/g, "_").trim() || "账本";
+
+      const exportLedger = (scope) => {
+        const ledger = activeLedger();
+        const month = currentMonth();
+        const source = scope === "month"
+          ? activeEntries().filter((entry) => entry.occurredAt.startsWith(month))
+          : activeEntries();
+        if (!source.length) {
+          showToast(scope === "month" ? "当前账本本月没有可导出的账单" : "当前账本没有可导出的账单");
+          return;
+        }
+        const ordered = [...source].sort((a, b) => {
+          if (a.occurredAt !== b.occurredAt) return a.occurredAt.localeCompare(b.occurredAt);
+          return String(a.createdAt).localeCompare(String(b.createdAt));
+        });
+        const blob = buildIcostXlsx(ordered);
+        const scopeLabel = scope === "month" ? month.replace("-", "") : "全部";
+        const filename = `简记账单_${safeFileName(ledger.name)}_${scopeLabel}_${localDateString()}.xlsx`;
+        const handledByAndroid = downloadBlob(blob, filename);
+        if (!handledByAndroid) showToast(`已导出 ${ordered.length} 笔账单`);
+      };
+
+      const seedEntries = () => {
+        const today = localDateString();
+        const yesterday = addDays(today, -1);
+        const firstOfMonth = today.slice(0, 7) + "-01";
+        const stamp = new Date().toISOString();
+        return [
+          { id: makeId(), ledgerId: "daily", type: "expense", amountMinor: 1800, category: "餐饮", note: "早餐", occurredAt: today, createdAt: stamp, updatedAt: stamp },
+          { id: makeId(), ledgerId: "daily", type: "expense", amountMinor: 400, category: "交通", note: "地铁", occurredAt: today, createdAt: stamp, updatedAt: stamp },
+          { id: makeId(), ledgerId: "daily", type: "expense", amountMinor: 8650, category: "购物", note: "日用品", occurredAt: yesterday, createdAt: stamp, updatedAt: stamp },
+          { id: makeId(), ledgerId: "daily", type: "income", amountMinor: 800000, category: "工资", note: "本月工资", occurredAt: firstOfMonth, createdAt: stamp, updatedAt: stamp }
+        ];
+      };
+
+      const defaultStore = () => ({
+        schemaVersion: 3,
+        ledgers: [
+          { id: "daily", name: "日常生活" },
+          { id: "travel", name: "旅行账本" },
+          { id: "pet", name: "宠物开销" }
+        ],
+        categories: defaultCategories(),
+        entries: seedEntries(),
+        importedFiles: [],
+        activeLedgerId: "daily",
+        selectedMonth: currentMonth()
+      });
+
+      const normalizeCategories = (input) => {
+        const defaults = defaultCategories();
+        const parsed = Array.isArray(input) ? input : [];
+        const mergedDefaults = defaults.map((category) => {
+          const existing = parsed.find((item) => item && item.type === category.type && item.name === category.name);
+          return existing
+            ? { ...category, ...existing, id: existing.id || category.id, system: true, icon: existing.icon || category.icon }
+            : category;
+        });
+        const custom = parsed
+          .filter((item) => item && item.name && !defaults.some((category) => category.type === item.type && category.name === item.name))
+          .map((item) => ({
+            id: item.id || makeId(),
+            type: item.type === "income" ? "income" : "expense",
+            name: String(item.name).trim(),
+            icon: item.icon || (item.type === "income" ? "✨" : "🏷️"),
+            system: false
+          }))
+          .filter((item) => item.name);
+        const seen = new Set();
+        return [...mergedDefaults, ...custom].filter((category) => {
+          const key = `${category.type}:${category.name}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      };
+
+      const loadStore = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultStore();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.ledgers) || !Array.isArray(parsed.entries)) return defaultStore();
+          return {
+            ...defaultStore(),
+            ...parsed,
+            schemaVersion: 3,
+            ledgers: parsed.ledgers.length ? parsed.ledgers : defaultStore().ledgers,
+            categories: normalizeCategories(parsed.categories),
+            importedFiles: Array.isArray(parsed.importedFiles) ? parsed.importedFiles : [],
+            selectedMonth: parsed.selectedMonth || currentMonth()
+          };
+        } catch (error) {
+          return defaultStore();
+        }
+      };
+
+      let store = loadStore();
+      let activeTab = "home";
+      let editingEntryId = null;
+      let editingLedgerId = null;
+      let draftType = "expense";
+      let draftCategory = categoryList("expense")[0].name;
+      let managedCategoryType = "expense";
+      let confirmAction = null;
+      let toastTimer = null;
+
+      const persist = () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (error) {
+          showToast("本地保存失败，请检查浏览器存储权限");
+        }
+      };
+
+      const activeLedger = () =>
+        store.ledgers.find((ledger) => ledger.id === store.activeLedgerId) || store.ledgers[0];
+
+      const activeEntries = () =>
+        store.entries.filter((entry) => entry.ledgerId === activeLedger().id);
+
+      const entriesForMonth = (monthString) =>
+        activeEntries().filter((entry) => entry.occurredAt.startsWith(monthString));
+
+      const monthlySummary = (monthString) => {
+        const entries = entriesForMonth(monthString);
+        const expense = entries.filter((entry) => entry.type === "expense").reduce((sum, entry) => sum + entry.amountMinor, 0);
+        const income = entries.filter((entry) => entry.type === "income").reduce((sum, entry) => sum + entry.amountMinor, 0);
+        return { entries, expense, income, balance: income - expense };
+      };
+
+      const sortedEntries = (entries) => [...entries].sort((a, b) => {
+        if (a.occurredAt !== b.occurredAt) return b.occurredAt.localeCompare(a.occurredAt);
+        return String(b.createdAt).localeCompare(String(a.createdAt));
+      });
+
+      const showToast = (message) => {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 1900);
+      };
+
+      const renderTopbar = () => {
+        $("#topLedgerName").textContent = activeLedger().name;
+      };
+
+      const entryRowMarkup = (entry) => `
+        <div class="entry-row">
+          <button class="entry-main" type="button" data-edit-entry="${escapeHtml(entry.id)}" aria-label="编辑 ${escapeHtml(entry.category)}">
+            <span class="entry-icon">${categoryIcon(entry.type, entry.category)}</span>
+            <span class="entry-copy">
+              <strong>${escapeHtml(entry.category)}</strong>
+              <span>${escapeHtml(formatEntryMeta(entry))}</span>
+            </span>
+            <b class="entry-money ${entry.type}">${entry.type === "expense" ? "−" : "+"} ¥ ${formatMoney(entry.amountMinor)}</b>
+          </button>
+          <button class="entry-delete" type="button" data-delete-entry="${escapeHtml(entry.id)}" aria-label="删除 ${escapeHtml(entry.category)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>
+          </button>
+        </div>
+      `;
+
+      const emptyMarkup = (title, text) => `
+        <div class="empty">
+          <strong>${escapeHtml(title)}</strong>
+          <span>${escapeHtml(text)}</span>
+          <button type="button" data-add-entry>＋ 记一笔</button>
+        </div>
+      `;
+
+      const renderHome = () => {
+        const today = new Date();
+        const month = currentMonth();
+        const summary = monthlySummary(month);
+        const todayExpense = activeEntries()
+          .filter((entry) => entry.type === "expense" && entry.occurredAt === localDateString())
+          .reduce((sum, entry) => sum + entry.amountMinor, 0);
+
+        $("#homeDate").textContent = `${today.getMonth() + 1} 月 ${today.getDate()} 日 · ${WEEKDAYS[today.getDay()]}`;
+        $("#homeExpense").textContent = formatMoney(summary.expense);
+        $("#homeIncome").textContent = `¥ ${formatMoney(summary.income)}`;
+        $("#homeBalance").textContent = `¥ ${formatMoney(summary.balance)}`;
+        $("#homeMonthCaption").textContent = `${formatMonth(month)} · 共 ${summary.entries.length} 笔`;
+        $("#homeTodayExpense").textContent = `¥ ${formatMoney(todayExpense)}`;
+        $("#homeEntryCount").textContent = `${summary.entries.length} 笔`;
+
+        const recent = sortedEntries(summary.entries).slice(0, 5);
+        $("#homeEntries").innerHTML = recent.length
+          ? `<div class="entry-list">${recent.map(entryRowMarkup).join("")}</div>`
+          : emptyMarkup("还没有账单", "从今天的第一笔记录开始");
+      };
+
+      const renderEntries = () => {
+        const month = store.selectedMonth;
+        const entries = sortedEntries(entriesForMonth(month));
+        $("#entriesMonthLabel").textContent = formatMonth(month);
+        $("#entriesCount").textContent = `${entries.length} 笔`;
+
+        if (!entries.length) {
+          $("#entriesList").innerHTML = emptyMarkup("这个月还没有账单", "点击下方按钮记录一笔");
+          return;
+        }
+
+        const groups = new Map();
+        entries.forEach((entry) => {
+          if (!groups.has(entry.occurredAt)) groups.set(entry.occurredAt, []);
+          groups.get(entry.occurredAt).push(entry);
+        });
+
+        $("#entriesList").innerHTML = Array.from(groups.entries()).map(([date, dayEntries]) => {
+          const expense = dayEntries.filter((entry) => entry.type === "expense").reduce((sum, entry) => sum + entry.amountMinor, 0);
+          const income = dayEntries.filter((entry) => entry.type === "income").reduce((sum, entry) => sum + entry.amountMinor, 0);
+          const dayTotal = [expense ? `支出 ¥ ${formatMoney(expense)}` : "", income ? `收入 ¥ ${formatMoney(income)}` : ""].filter(Boolean).join(" · ");
+          return `
+            <section class="day-group">
+              <div class="day-title"><strong>${formatDay(date)}</strong><span>${dayTotal}</span></div>
+              <div class="entry-list">${dayEntries.map(entryRowMarkup).join("")}</div>
+            </section>
+          `;
+        }).join("");
+      };
+
+      const CHART_COLORS = ["#4f8063", "#d48760", "#d9ad4f", "#6f98aa", "#aa7486", "#8878b5", "#8e9a86"];
+      const chartColorFor = (categoryName) => {
+        const expenseCategories = categoryList("expense");
+        const index = expenseCategories.findIndex((category) => category.name === categoryName);
+        return CHART_COLORS[(index < 0 ? expenseCategories.length : index) % CHART_COLORS.length];
+      };
+      const formatPercent = (ratio) => `${(ratio * 100).toFixed(1)}%`;
+      const polarPoint = (centerX, centerY, radius, angleDegrees) => {
+        const radians = (angleDegrees - 90) * Math.PI / 180;
+        return {
+          x: centerX + radius * Math.cos(radians),
+          y: centerY + radius * Math.sin(radians)
+        };
+      };
+      const pieSlicePath = (centerX, centerY, radius, startAngle, endAngle) => {
+        const span = endAngle - startAngle;
+        if (span >= 359.999) {
+          return `M ${centerX} ${centerY - radius} A ${radius} ${radius} 0 1 1 ${centerX} ${centerY + radius} A ${radius} ${radius} 0 1 1 ${centerX} ${centerY - radius} Z`;
+        }
+        const start = polarPoint(centerX, centerY, radius, startAngle);
+        const end = polarPoint(centerX, centerY, radius, endAngle);
+        const largeArc = span > 180 ? 1 : 0;
+        return `M ${centerX} ${centerY} L ${start.x.toFixed(3)} ${start.y.toFixed(3)} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x.toFixed(3)} ${end.y.toFixed(3)} Z`;
+      };
+
+      const renderDailyExpenseChart = (entries, month) => {
+        const [year, monthNumber] = month.split("-").map(Number);
+        const dayCount = new Date(year, monthNumber, 0).getDate();
+        const totals = Array(dayCount).fill(0);
+        entries.forEach((entry) => {
+          if (entry.type !== "expense" || !entry.occurredAt.startsWith(month)) return;
+          const day = Number(entry.occurredAt.slice(8, 10));
+          if (day >= 1 && day <= dayCount) totals[day - 1] += entry.amountMinor;
+        });
+
+        const highest = Math.max(0, ...totals) / 100;
+        const roughStep = highest > 0 ? highest / 3 : 1;
+        const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+        const normalized = roughStep / magnitude;
+        const step = (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude;
+        const axisMaxMinor = Math.max(100, Math.ceil(step * 3 * 100));
+        const width = 360;
+        const height = 178;
+        const left = 49;
+        const right = 352;
+        const top = 12;
+        const bottom = 143;
+        const plotHeight = bottom - top;
+        const xForDay = (index) => dayCount === 1 ? (left + right) / 2 : left + (right - left) * index / (dayCount - 1);
+        const yForAmount = (amount) => bottom - amount / axisMaxMinor * plotHeight;
+        const points = totals.map((amount, index) => ({ x: xForDay(index), y: yForAmount(amount), amount, day: index + 1 }));
+        const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(" ");
+        const areaPath = `${linePath} L ${right} ${bottom} L ${left} ${bottom} Z`;
+        const axisLabel = (minor) => {
+          const yuan = Math.round(minor / 100);
+          if (yuan >= 10000) return `¥${Number((yuan / 10000).toFixed(1))}万`;
+          if (yuan >= 1000) return `¥${Number((yuan / 1000).toFixed(1))}k`;
+          return `¥${yuan}`;
+        };
+        const grid = [0, 1, 2, 3].map((index) => {
+          const fraction = index / 3;
+          const y = bottom - fraction * plotHeight;
+          const value = axisMaxMinor * fraction;
+          return `<line class="daily-chart-grid" x1="${left}" y1="${y.toFixed(2)}" x2="${right}" y2="${y.toFixed(2)}" />
+            <text class="daily-chart-axis" x="${left - 7}" y="${(y + 3).toFixed(2)}" text-anchor="end">${axisLabel(value)}</text>`;
+        }).join("");
+        const dayStride = Math.max(1, Math.ceil(dayCount / 6));
+        const tickDays = new Set([1, dayCount]);
+        for (let day = 1; day <= dayCount; day += dayStride) tickDays.add(day);
+        const xLabels = Array.from(tickDays).sort((a, b) => a - b).map((day) =>
+          `<text class="daily-chart-axis" x="${xForDay(day - 1).toFixed(2)}" y="165" text-anchor="middle">${day}日</text>`
+        ).join("");
+        const pointsMarkup = points.map((point) =>
+          `<circle class="daily-chart-point" cx="${point.x.toFixed(2)}" cy="${point.y.toFixed(2)}" r="2.6"><title>${point.day}日：支出 ¥ ${formatMoney(point.amount)}</title></circle>`
+        ).join("");
+        const monthLabel = `${year}年${monthNumber}月`;
+        const total = totals.reduce((sum, amount) => sum + amount, 0);
+        const activeDays = totals.filter((amount) => amount > 0).length;
+        $("#dailyChartCaption").textContent = `${monthLabel} · 按日汇总`;
+        $("#dailyChartTotal").textContent = `¥ ${formatMoney(total)}`;
+        $("#dailyChartFoot").textContent = `本月 ${activeDays} 天有支出 · 共 ${dayCount} 天`;
+        const chartLabel = `${monthLabel}每日支出折线图，总支出 ¥ ${formatMoney(total)}，${activeDays} 天有支出`;
+        $("#dailyExpenseChart").innerHTML = `
+          <svg class="daily-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${chartLabel}">
+            <title>${chartLabel}</title>
+            <defs><linearGradient id="dailyExpenseFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#8fb89a" stop-opacity="0.30"/><stop offset="100%" stop-color="#8fb89a" stop-opacity="0.02"/></linearGradient></defs>
+            ${grid}
+            <path class="daily-chart-area" d="${areaPath}" />
+            <path class="daily-chart-line" d="${linePath}" />
+            ${pointsMarkup}
+            ${xLabels}
+          </svg>
+        `;
+      };
+
+      const renderStats = () => {
+        const month = store.selectedMonth;
+        const summary = monthlySummary(month);
+        const ledgerName = activeLedger().name;
+        $("#statsMonthLabel").textContent = formatMonth(month);
+        $("#statsExpense").textContent = `¥ ${formatMoney(summary.expense)}`;
+        $("#statsIncome").textContent = `¥ ${formatMoney(summary.income)}`;
+        $("#statsBalance").textContent = `¥ ${formatMoney(summary.balance)}`;
+        $("#statsLedgerLabel").textContent = `${ledgerName} · ${formatMonth(month)}`;
+        $("#statsChartTotal").textContent = `¥ ${formatMoney(summary.expense)}`;
+        renderDailyExpenseChart(summary.entries, month);
+
+        const categoryTotals = categoryList("expense").map((category) => ({
+          ...category,
+          amount: summary.entries
+            .filter((entry) => entry.type === "expense" && entry.category === category.name)
+            .reduce((sum, entry) => sum + entry.amountMinor, 0)
+        })).filter((category) => category.amount > 0).sort((a, b) => b.amount - a.amount);
+
+        if (!categoryTotals.length) {
+          $("#statsCategories").innerHTML = `<div class="empty" style="padding: 25px 12px;"><strong>暂无支出</strong><span>当前账本本月还没有支出记录</span></div>`;
+          return;
+        }
+
+        let startAngle = 0;
+        const slices = categoryTotals.map((category) => {
+          const ratio = category.amount / summary.expense;
+          const endAngle = startAngle + ratio * 360;
+          const middleAngle = startAngle + (endAngle - startAngle) / 2;
+          const labelPoint = polarPoint(120, 120, 73, middleAngle);
+          const slice = {
+            ...category,
+            ratio,
+            color: chartColorFor(category.name),
+            path: pieSlicePath(120, 120, 105, startAngle, endAngle),
+            labelX: labelPoint.x,
+            labelY: labelPoint.y,
+            showLabel: ratio >= 0.07
+          };
+          startAngle = endAngle;
+          return slice;
+        });
+
+        const chartAriaLabel = `当前账本${ledgerName}${formatMonth(month)}支出分类：` +
+          categoryTotals.map((category) => `${category.name}${formatPercent(category.amount / summary.expense)}`).join("，");
+
+        $("#statsCategories").innerHTML = `
+          <div class="pie-wrap">
+            <figure class="pie-figure">
+              <svg class="pie-svg" viewBox="0 0 240 240" role="img" aria-label="${escapeHtml(chartAriaLabel)}">
+                <title>${escapeHtml(chartAriaLabel)}</title>
+                ${slices.map((slice) => `<path class="pie-slice" d="${slice.path}" fill="${slice.color}" />`).join("")}
+                ${slices.filter((slice) => slice.showLabel).map((slice) => `
+                  <text class="pie-label" x="${slice.labelX.toFixed(2)}" y="${slice.labelY.toFixed(2)}">${formatPercent(slice.ratio)}</text>
+                `).join("")}
+              </svg>
+            </figure>
+          </div>
+          <div class="pie-legend">
+            ${categoryTotals.map((category) => {
+              const ratio = category.amount / summary.expense;
+              return `
+                <div class="legend-row">
+                  <i class="legend-swatch" style="background:${chartColorFor(category.name)}"></i>
+                  <span class="legend-name">${category.icon} ${escapeHtml(category.name)}</span>
+                  <span class="legend-amount">¥ ${formatMoney(category.amount)}</span>
+                  <strong class="legend-percent">${formatPercent(ratio)}</strong>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      };
+
+      const renderCategoryManager = () => {
+        $$("[data-manage-category-type]").forEach((button) => {
+          button.classList.toggle("active", button.dataset.manageCategoryType === managedCategoryType);
+        });
+        $("#manageCategoryInput").placeholder = managedCategoryType === "income" ? "输入新的收入分类" : "输入新的支出分类";
+        const categories = categoryList(managedCategoryType);
+        $("#categoryManageList").innerHTML = categories.map((category) => `
+          <span class="manage-category-chip ${category.system ? "" : "custom"}">
+            ${category.icon} ${escapeHtml(category.name)}
+            ${category.system ? "" : "<small>自定义</small>"}
+          </span>
+        `).join("");
+      };
+
+      const renderLedgers = () => {
+        renderCategoryManager();
+        const currentId = activeLedger().id;
+        const currentEntries = activeEntries();
+        const monthEntries = currentEntries.filter((entry) => entry.occurredAt.startsWith(currentMonth()));
+        $("#exportSummary").textContent = `${activeLedger().name} · 全部 ${currentEntries.length} 笔 · 本月 ${monthEntries.length} 笔`;
+        $("#exportAllButton").disabled = currentEntries.length === 0;
+        $("#exportCurrentMonthButton").disabled = monthEntries.length === 0;
+
+        $("#ledgerList").innerHTML = store.ledgers.map((ledger, index) => {
+          const count = store.entries.filter((entry) => entry.ledgerId === ledger.id).length;
+          return `
+            <div class="ledger-row ${ledger.id === currentId ? "current" : ""}">
+              <button class="ledger-pick" type="button" data-select-ledger="${escapeHtml(ledger.id)}">
+                <span class="ledger-orb">${escapeHtml(ledger.name.slice(0, 1))}</span>
+                <span class="ledger-name">
+                  <strong>${escapeHtml(ledger.name)}</strong>
+                  <span>${ledger.id === currentId ? "当前账本" : "点击切换"} · ${count} 笔记录</span>
+                </span>
+              </button>
+              <button class="icon-button" type="button" data-rename-ledger="${escapeHtml(ledger.id)}" aria-label="重命名 ${escapeHtml(ledger.name)}">✎</button>
+              <button class="icon-button" type="button" data-delete-ledger="${escapeHtml(ledger.id)}" aria-label="删除 ${escapeHtml(ledger.name)}">×</button>
+            </div>
+          `;
+        }).join("");
+      };
+
+      const renderAll = () => {
+        renderTopbar();
+        renderHome();
+        renderEntries();
+        renderStats();
+        renderLedgers();
+        $$(".view").forEach((view) => view.classList.toggle("active", view.id === `view-${activeTab}`));
+        $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.tab === activeTab));
+      };
+
+      const switchTab = (tab) => {
+        activeTab = tab;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const resetLedgerForm = () => {
+        editingLedgerId = null;
+        $("#newLedgerInput").value = "";
+        $("#saveLedgerButton").textContent = "新建";
+        $("#newLedgerInput").placeholder = "输入新账本名称";
+      };
+
+      const addCategory = (type, rawName) => {
+        const name = String(rawName || "").trim().replace(/\s+/g, " ");
+        if (!name) {
+          showToast("请输入分类名称");
+          return null;
+        }
+        if (Array.from(name).length > 12) {
+          showToast("分类名称最多 12 个字");
+          return null;
+        }
+        if (categoryList(type).some((category) => category.name === name)) {
+          showToast("该分类已经存在");
+          return null;
+        }
+        const category = {
+          id: makeId(),
+          type,
+          name,
+          icon: type === "income" ? "✨" : "🏷️",
+          system: false
+        };
+        store.categories.push(category);
+        persist();
+        renderAll();
+        showToast(`已添加${type === "income" ? "收入" : "支出"}分类“${name}”`);
+        return category;
+      };
+
+      const addCategoryInline = () => {
+        const input = $("#inlineCategoryInput");
+        const category = addCategory(draftType, input.value);
+        if (!category) return;
+        draftCategory = category.name;
+        input.value = "";
+        renderCategoryChips();
+      };
+
+      const addCategoryFromManager = () => {
+        const input = $("#manageCategoryInput");
+        const category = addCategory(managedCategoryType, input.value);
+        if (category) input.value = "";
+      };
+
+      const renderCategoryChips = () => {
+        const categories = categoryList(draftType);
+        if (!categories.some((category) => category.name === draftCategory)) {
+          draftCategory = categories[0].name;
+        }
+        $("#categoryGrid").innerHTML = categories.map((category) => `
+          <button class="category-chip ${category.name === draftCategory ? "active" : ""}" type="button" data-category="${escapeHtml(category.name)}">
+            ${category.icon} ${escapeHtml(category.name)}
+          </button>
+        `).join("");
+      };
+
+      const updateEntryTypeUI = () => {
+        $("#expenseTypeButton").classList.toggle("active", draftType === "expense");
+        $("#incomeTypeButton").classList.toggle("active", draftType === "income");
+        $("#inlineCategoryInput").placeholder = draftType === "income" ? "添加新的收入分类" : "添加新的支出分类";
+        renderCategoryChips();
+      };
+
+      const openEntrySheet = (entryId = null) => {
+        editingEntryId = entryId;
+        const entry = entryId ? store.entries.find((item) => item.id === entryId) : null;
+        draftType = entry ? entry.type : "expense";
+        draftCategory = entry ? entry.category : (categoryList(draftType)[0]?.name || "其他");
+        $("#inlineCategoryInput").value = "";
+        $("#entrySheetTitle").textContent = entry ? "编辑记录" : "记一笔";
+        $("#entrySheetSubtitle").textContent = entry
+          ? `正在编辑「${activeLedger().name}」中的记录`
+          : `记录到「${activeLedger().name}」`;
+        $("#entryAmount").value = entry ? (entry.amountMinor / 100).toFixed(2) : "";
+        $("#entryDate").value = entry ? entry.occurredAt : localDateString();
+        $("#entryNote").value = entry ? entry.note : "";
+        $("#saveEntryButton").textContent = entry ? "保存修改" : "保存这笔记录";
+        $("#deleteEntryButton").style.display = entry ? "block" : "none";
+        updateEntryTypeUI();
+        $("#entryOverlay").classList.add("open");
+        $("#entryOverlay").setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      };
+
+      const closeEntrySheet = () => {
+        $("#entryOverlay").classList.remove("open");
+        $("#entryOverlay").setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        editingEntryId = null;
+      };
+
+      const parseAmountMinor = (value) => {
+        const normalized = String(value).trim().replace(",", ".");
+        if (!/^\d+(\.\d{0,2})?$/.test(normalized)) return null;
+        const minor = Math.round(Number(normalized) * 100);
+        return Number.isFinite(minor) && minor > 0 ? minor : null;
+      };
+
+      const saveEntry = () => {
+        const amountMinor = parseAmountMinor($("#entryAmount").value);
+        if (!amountMinor) {
+          $("#entryAmount").focus();
+          showToast("请输入正确的金额");
+          return;
+        }
+        const occurredAt = $("#entryDate").value || localDateString();
+        const note = $("#entryNote").value.trim();
+        const now = new Date().toISOString();
+
+        if (editingEntryId) {
+          store.entries = store.entries.map((entry) => entry.id === editingEntryId
+            ? { ...entry, type: draftType, amountMinor, category: draftCategory, note, occurredAt, updatedAt: now }
+            : entry);
+          showToast("记录已更新");
+        } else {
+          store.entries.push({
+            id: makeId(),
+            ledgerId: activeLedger().id,
+            type: draftType,
+            amountMinor,
+            category: draftCategory,
+            note,
+            occurredAt,
+            createdAt: now,
+            updatedAt: now
+          });
+          showToast("已记下这笔账");
+        }
+        persist();
+        closeEntrySheet();
+        activeTab = "home";
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const requestConfirm = ({ title, message, confirmText = "确认删除", action }) => {
+        $("#confirmTitle").textContent = title;
+        $("#confirmMessage").textContent = message;
+        $("#confirmOk").textContent = confirmText;
+        confirmAction = action;
+        $("#confirmOverlay").classList.add("open");
+        $("#confirmOverlay").setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      };
+
+      const closeConfirm = () => {
+        $("#confirmOverlay").classList.remove("open");
+        $("#confirmOverlay").setAttribute("aria-hidden", "true");
+        confirmAction = null;
+        if (!$("#entryOverlay").classList.contains("open")) document.body.style.overflow = "";
+      };
+
+      const parseImportDate = (value) => {
+        const raw = String(value ?? "").trim();
+        if (!raw) return null;
+        if (/^\d+(\.\d+)?$/.test(raw)) {
+          const serial = Number(raw);
+          if (serial < 1 || serial > 100000) return null;
+          const date = new Date(Date.UTC(1899, 11, 30) + Math.floor(serial) * 86400000);
+          return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+        }
+        const match = raw.match(/^(\d{4})\s*(?:年|[-/.])\s*(\d{1,2})\s*(?:月|[-/.])\s*(\d{1,2})\s*(?:日)?/);
+        if (!match) return null;
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        const date = new Date(Date.UTC(year, month - 1, day));
+        if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+        return `${year}-${pad(month)}-${pad(day)}`;
+      };
+
+      const parseImportAmount = (value) => {
+        const normalized = String(value ?? "").trim().replace(/[￥¥,\s]/g, "");
+        if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+        const amountMinor = Math.round(Number(normalized) * 100);
+        return Number.isSafeInteger(amountMinor) && amountMinor > 0 ? amountMinor : null;
+      };
+
+      const prepareImport = (result) => {
+        if (!result || !result.ok || !Array.isArray(result.rows)) {
+          showToast(result?.error || "Excel 文件读取失败");
+          return;
+        }
+        const previous = store.importedFiles.find((item) => item.sha256 === result.sha256);
+        if (previous) {
+          showToast("这个文件已经导入过了");
+          return;
+        }
+
+        const normalizeHeader = (value) => String(value ?? "").replace(/^\uFEFF/, "").trim().replace(/\s+/g, "");
+        const headerRowIndex = result.rows.findIndex((row) => {
+          const headers = (Array.isArray(row) ? row : []).map(normalizeHeader);
+          return headers.includes("日期") && headers.includes("类型") && headers.includes("金额")
+            && (headers.includes("一级分类") || headers.includes("二级分类"));
+        });
+        if (headerRowIndex < 0) {
+          showToast("找不到简记/iCost 模板表头，请确认包含日期、类型、金额和分类列");
+          return;
+        }
+        const headers = result.rows[headerRowIndex].map(normalizeHeader);
+        const column = (name) => headers.indexOf(name);
+        const columns = {
+          date: column("日期"),
+          type: column("类型"),
+          amount: column("金额"),
+          primary: column("一级分类"),
+          secondary: column("二级分类"),
+          note: column("备注"),
+          currency: column("货币")
+        };
+        const now = new Date().toISOString();
+        const entries = [];
+        let skipped = 0;
+        result.rows.slice(headerRowIndex + 1).forEach((row) => {
+          if (!Array.isArray(row) || row.every((cell) => String(cell ?? "").trim() === "")) return;
+          const date = parseImportDate(row[columns.date]);
+          const typeValue = String(row[columns.type] ?? "").trim().toLowerCase();
+          const type = ["收入", "income"].includes(typeValue) ? "income"
+            : ["支出", "expense"].includes(typeValue) ? "expense" : null;
+          const amountMinor = parseImportAmount(row[columns.amount]);
+          const category = String(row[columns.primary] ?? "").trim()
+            || String(row[columns.secondary] ?? "").trim()
+            || "其他";
+          const currency = columns.currency < 0 ? "CNY" : String(row[columns.currency] ?? "CNY").trim().toUpperCase();
+          if (!date || !type || !amountMinor || !["", "CNY", "RMB", "人民币", "¥", "￥"].includes(currency)) {
+            skipped += 1;
+            return;
+          }
+          entries.push({
+            id: makeId(),
+            ledgerId: activeLedger().id,
+            type,
+            amountMinor,
+            category,
+            note: columns.note < 0 ? "" : String(row[columns.note] ?? "").trim(),
+            occurredAt: date,
+            createdAt: now,
+            updatedAt: now
+          });
+        });
+
+        if (!entries.length) {
+          showToast("没有可导入的人民币账单，请检查日期、类型和金额");
+          return;
+        }
+        const preview = entries.slice(0, 2).map((entry) =>
+          `${entry.occurredAt} · ${entry.type === "income" ? "收入" : "支出"} ¥${formatMoney(entry.amountMinor)} · ${entry.category}`
+        ).join("；");
+        const fileName = String(result.filename || "账单.xlsx");
+        const targetLedger = activeLedger();
+        requestConfirm({
+          title: "导入 Excel 账单？",
+          message: `文件：${fileName}\n目标账本：${targetLedger.name}\n可导入 ${entries.length} 笔${skipped ? `，跳过 ${skipped} 行无效或非人民币数据` : ""}\n${preview}`,
+          confirmText: "导入",
+          action: () => {
+            closeConfirm();
+            entries.forEach((entry) => {
+              if (!categoryList(entry.type).some((item) => item.name === entry.category)) {
+                store.categories.push({
+                  id: makeId(),
+                  type: entry.type,
+                  name: entry.category,
+                  icon: entry.type === "income" ? "✨" : "🏷️",
+                  system: false
+                });
+              }
+            });
+            store.entries.push(...entries);
+            store.importedFiles.push({
+              sha256: result.sha256,
+              filename: fileName,
+              ledgerId: targetLedger.id,
+              importedCount: entries.length,
+              importedAt: now
+            });
+            store.importedFiles = store.importedFiles.slice(-100);
+            persist();
+            renderAll();
+            showToast(`已导入 ${entries.length} 笔账单${skipped ? `，跳过 ${skipped} 行` : ""}`);
+          }
+        });
+      };
+
+      window.onAndroidImportResult = prepareImport;
+
+      const startImport = () => {
+        const bridge = window.AndroidApp;
+        if (!bridge || typeof bridge.pickImportFile !== "function") {
+          showToast("请在简记 Android APP 中使用 Excel 导入");
+          return;
+        }
+        try {
+          bridge.pickImportFile();
+        } catch (error) {
+          showToast("无法打开文件选择器，请重试");
+        }
+      };
+
+      const requestDeleteEntry = (entryId) => {
+        const entry = store.entries.find((item) => item.id === entryId);
+        if (!entry) return;
+        requestConfirm({
+          title: "删除这笔记录？",
+          message: `${entry.category} · ¥ ${formatMoney(entry.amountMinor)} 将从当前账本移除。`,
+          action: () => {
+            store.entries = store.entries.filter((item) => item.id !== entry.id);
+            persist();
+            if ($("#entryOverlay").classList.contains("open")) closeEntrySheet();
+            closeConfirm();
+            renderAll();
+            showToast("记录已删除");
+          }
+        });
+      };
+
+      const deleteEditingEntry = () => {
+        if (editingEntryId) requestDeleteEntry(editingEntryId);
+      };
+
+      const selectLedger = (ledgerId) => {
+        if (!store.ledgers.some((ledger) => ledger.id === ledgerId)) return;
+        store.activeLedgerId = ledgerId;
+        resetLedgerForm();
+        persist();
+        renderAll();
+        showToast("已切换账本");
+      };
+
+      const saveLedger = () => {
+        const input = $("#newLedgerInput");
+        const name = input.value.trim();
+        if (!name) {
+          input.focus();
+          showToast("请输入账本名称");
+          return;
+        }
+        if (store.ledgers.some((ledger) => ledger.name === name && ledger.id !== editingLedgerId)) {
+          showToast("已存在同名账本");
+          return;
+        }
+
+        if (editingLedgerId) {
+          store.ledgers = store.ledgers.map((ledger) => ledger.id === editingLedgerId ? { ...ledger, name } : ledger);
+          showToast("账本名称已更新");
+        } else {
+          const ledger = { id: makeId(), name };
+          store.ledgers.push(ledger);
+          store.activeLedgerId = ledger.id;
+          showToast("账本已创建");
+        }
+        resetLedgerForm();
+        persist();
+        renderAll();
+      };
+
+      const startRenameLedger = (ledgerId) => {
+        const ledger = store.ledgers.find((item) => item.id === ledgerId);
+        if (!ledger) return;
+        editingLedgerId = ledgerId;
+        $("#newLedgerInput").value = ledger.name;
+        $("#newLedgerInput").placeholder = "修改账本名称";
+        $("#newLedgerInput").focus();
+        $("#saveLedgerButton").textContent = "保存";
+      };
+
+      const deleteLedger = (ledgerId) => {
+        if (store.ledgers.length <= 1) {
+          showToast("至少需要保留一个账本");
+          return;
+        }
+        const ledger = store.ledgers.find((item) => item.id === ledgerId);
+        if (!ledger) return;
+        const count = store.entries.filter((entry) => entry.ledgerId === ledgerId).length;
+        requestConfirm({
+          title: `删除“${ledger.name}”？`,
+          message: `账本内的 ${count} 笔记录会一并删除。`,
+          action: () => {
+            store.ledgers = store.ledgers.filter((item) => item.id !== ledgerId);
+            store.entries = store.entries.filter((entry) => entry.ledgerId !== ledgerId);
+            if (store.activeLedgerId === ledgerId) store.activeLedgerId = store.ledgers[0].id;
+            persist();
+            closeConfirm();
+            resetLedgerForm();
+            renderAll();
+            showToast("账本已删除");
+          }
+        });
+      };
+
+      const changeMonth = (offset) => {
+        store.selectedMonth = shiftMonth(store.selectedMonth, offset);
+        persist();
+        renderAll();
+      };
+
+      const closeOverlays = () => {
+        if ($("#entryOverlay").classList.contains("open")) closeEntrySheet();
+        if ($("#confirmOverlay").classList.contains("open")) closeConfirm();
+      };
+
+      $$(".nav-item").forEach((item) => item.addEventListener("click", () => switchTab(item.dataset.tab)));
+      $("#topLedgerButton").addEventListener("click", () => switchTab("ledgers"));
+      $("#addEntryButton").addEventListener("click", () => openEntrySheet());
+      $("#viewAllEntries").addEventListener("click", () => switchTab("entries"));
+      $("#statsShortcut").addEventListener("click", () => switchTab("stats"));
+      $("#todayCard").addEventListener("click", () => {
+        store.selectedMonth = currentMonth();
+        persist();
+        switchTab("entries");
+      });
+      $("#entriesPrevMonth").addEventListener("click", () => changeMonth(-1));
+      $("#entriesNextMonth").addEventListener("click", () => changeMonth(1));
+      $("#statsPrevMonth").addEventListener("click", () => changeMonth(-1));
+      $("#statsNextMonth").addEventListener("click", () => changeMonth(1));
+      $("#expenseTypeButton").addEventListener("click", () => { draftType = "expense"; updateEntryTypeUI(); });
+      $("#incomeTypeButton").addEventListener("click", () => { draftType = "income"; updateEntryTypeUI(); });
+      $("#inlineCategoryButton").addEventListener("click", addCategoryInline);
+      $("#inlineCategoryInput").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          addCategoryInline();
+        }
+      });
+      $("#manageCategoryButton").addEventListener("click", addCategoryFromManager);
+      $("#manageCategoryInput").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          addCategoryFromManager();
+        }
+      });
+      $("#saveEntryButton").addEventListener("click", saveEntry);
+      $("#deleteEntryButton").addEventListener("click", deleteEditingEntry);
+      $("#closeEntrySheet").addEventListener("click", closeEntrySheet);
+      $("#entryOverlay").addEventListener("click", (event) => { if (event.target === $("#entryOverlay")) closeEntrySheet(); });
+      $("#saveLedgerButton").addEventListener("click", saveLedger);
+      $("#exportAllButton").addEventListener("click", () => exportLedger("all"));
+      $("#exportCurrentMonthButton").addEventListener("click", () => exportLedger("month"));
+      $("#importFileButton").addEventListener("click", startImport);
+      $("#newLedgerInput").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") saveLedger();
+      });
+      $("#confirmCancel").addEventListener("click", closeConfirm);
+      $("#confirmOk").addEventListener("click", () => {
+        const action = confirmAction;
+        if (typeof action === "function") action();
+      });
+      $("#confirmOverlay").addEventListener("click", (event) => { if (event.target === $("#confirmOverlay")) closeConfirm(); });
+
+      document.addEventListener("click", (event) => {
+        const deleteEntryButton = event.target.closest("[data-delete-entry]");
+        if (deleteEntryButton) {
+          requestDeleteEntry(deleteEntryButton.dataset.deleteEntry);
+          return;
+        }
+        const entryButton = event.target.closest("[data-edit-entry]");
+        if (entryButton) {
+          openEntrySheet(entryButton.dataset.editEntry);
+          return;
+        }
+        const manageTypeButton = event.target.closest("[data-manage-category-type]");
+        if (manageTypeButton) {
+          managedCategoryType = manageTypeButton.dataset.manageCategoryType;
+          renderCategoryManager();
+          return;
+        }
+        if (event.target.closest("[data-add-entry]")) {
+          openEntrySheet();
+          return;
+        }
+        const categoryButton = event.target.closest("[data-category]");
+        if (categoryButton) {
+          draftCategory = categoryButton.dataset.category;
+          renderCategoryChips();
+          return;
+        }
+        const selectButton = event.target.closest("[data-select-ledger]");
+        if (selectButton) {
+          selectLedger(selectButton.dataset.selectLedger);
+          return;
+        }
+        const renameButton = event.target.closest("[data-rename-ledger]");
+        if (renameButton) {
+          startRenameLedger(renameButton.dataset.renameLedger);
+          return;
+        }
+        const deleteLedgerButton = event.target.closest("[data-delete-ledger]");
+        if (deleteLedgerButton) deleteLedger(deleteLedgerButton.dataset.deleteLedger);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeOverlays();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

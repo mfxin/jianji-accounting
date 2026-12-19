@@ -1,0 +1,13 @@
+.DS_Store
+.gradle/
+build/
+node_modules/
+target/
+local.properties
+keystore.properties
+keystore/
+*.jks
+*.keystore
+/dist/*
+!/dist/简记-v1.3.0.apk
+!/dist/简记-v1.3.0.apk.sha256
