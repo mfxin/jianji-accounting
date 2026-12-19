@@ -5,14 +5,14 @@
 - 原生 Android Java WebView 容器；
 - APK 内置本地 HTML/CSS/JS 界面；
 - JavaScript Bridge 负责 Excel 账单导入和导出；
-- V1.3.0 使用 WebView `localStorage` 保存数据；
+- V1.4.1 使用 WebView `localStorage` 保存数据；
 - 后续同步版迁移 Android SQLite 和 Windows PocketBase。
 
 ## 包信息
 
 - 应用名称：简记
 - 包名：`com.fanxin.jianji`
-- 版本：`1.3.0`（versionCode 4）
+- 版本：`1.4.1`（versionCode 6）
 - minimum SDK：24（Android 7.0）
 - target SDK：34
 
@@ -41,7 +41,7 @@ Gradle 会自动将根目录的 `android-app.html` 同步为 APK 资源。
 ## 安装
 
 ```bash
-adb install -r ../dist/简记-v1.3.0.apk
+adb install -r ../dist/简记-v1.4.1.apk
 ```
 
 ## 导出目录

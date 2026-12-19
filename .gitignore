@@ -11,3 +11,7 @@ keystore/
 /dist/*
 !/dist/简记-v1.3.0.apk
 !/dist/简记-v1.3.0.apk.sha256
+!/dist/简记-v1.4.0.apk
+!/dist/简记-v1.4.0.apk.sha256
+!/dist/简记-v1.4.1.apk
+!/dist/简记-v1.4.1.apk.sha256
